@@ -1,0 +1,213 @@
+@import url("https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,600;0,9..144,700;1,9..144,500&family=Nunito:wght@400;600;700;800&display=swap");
+
+.lg-page {
+  --orange: #f47c1b;
+  --orange-dark: #d96a10;
+  --forest: #1f5a2a;
+  --forest-deep: #174420;
+  --paper: #fffdf6;
+  --line: #e1d8bd;
+  --ink: #2a2a1f;
+  --muted: #6b6a58;
+  --font-display: "Fraunces", Georgia, serif;
+  --font-body: "Nunito", system-ui, sans-serif;
+
+  /* taas ng navbar mo sa taas (palitan kung iba) */
+  --nav-h: 76px;
+  /* "unit" na sumusunod sa lapad ng screen, para proporsyonal ang lahat gaya ng mockup */
+  /* sumusunod sa lapad AT taas ng screen, para laging kasya sa isang page */
+  --u-base: clamp(.6rem, min(1vw, calc((100vh - var(--nav-h)) / 46)), 1.25rem);
+  --u: var(--u-base);
+
+  position: relative;
+  height: calc(100vh - var(--nav-h));    /* eksaktong isang screen, walang scroll */
+  height: calc(100dvh - var(--nav-h));
+  display: grid;
+  grid-template-columns: .8fr 1fr;
+  align-items: center;
+  overflow: hidden;
+  background: linear-gradient(100deg, #fff7de 0%, #fffbee 45%, #f1f4dc 100%);
+  font-family: var(--font-body);
+  color: var(--ink);
+}
+.lg-page *, .lg-page *::before, .lg-page *::after { box-sizing: border-box; }
+/* :where() = walang bigat sa specificity, para gumana ang margins ng ibang classes */
+.lg-page :where(h1, h2, p) { margin: 0; }
+
+/* ---------- collage (kaliwa) ---------- */
+.lg-collage {
+  position: absolute; top: 0; bottom: 0; left: 0; width: 58%;
+  display: grid; grid-template-rows: 1fr 1.1fr;
+  -webkit-mask-image: linear-gradient(90deg, #000 82%, transparent 100%);
+          mask-image: linear-gradient(90deg, #000 82%, transparent 100%);
+}
+/* malambot na cream sa likod ng text para mabasa */
+.lg-collage::after {
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  background:
+    radial-gradient(ellipse 52% 44% at 30% 50%, rgba(255, 249, 228, .96) 0%, rgba(255, 249, 228, .8) 55%, rgba(255, 249, 228, 0) 100%),
+    linear-gradient(180deg, rgba(255, 250, 235, .25), rgba(255, 250, 235, .1));
+}
+.lg-photo { width: 100%; height: 100%; object-fit: cover; background: #b7cf8a; }
+.lg-photo-top { grid-row: 1; object-position: center 25%; opacity: .9; }
+.lg-photo-bottom {
+  grid-row: 2; object-position: center 35%;
+  -webkit-mask-image: linear-gradient(180deg, transparent 0, #000 22%);
+          mask-image: linear-gradient(180deg, transparent 0, #000 22%);
+}
+/* gitnang litrato (yung may nag-aabot ng papel) - mas malinaw na, nasa tabi ng card */
+.lg-photo-middle {
+  position: absolute; z-index: 2; left: 50%; top: 15%; width: 42%; height: 29%;
+  object-position: center 30%;
+  -webkit-mask-image:
+    linear-gradient(90deg, transparent 0, #000 25%),
+    linear-gradient(180deg, #000 70%, transparent 100%);
+  -webkit-mask-composite: source-in;
+          mask-image:
+    linear-gradient(90deg, transparent 0, #000 25%),
+    linear-gradient(180deg, #000 70%, transparent 100%);
+          mask-composite: intersect;
+}
+
+/* ---------- decorations ---------- */
+.lg-deco { position: absolute; pointer-events: none; }
+.lg-deco-top { top: 0; left: 0; width: 34%; height: 28%; z-index: 1; }
+.lg-deco-bottom { bottom: 0; left: 0; width: 100%; height: 14%; z-index: 1; }
+.lg-deco-leaves { top: 0; right: 0; width: 18%; max-width: 26rem; z-index: 0; }
+.lg-deco-houses { bottom: 3%; right: 0; width: 34%; max-width: 40rem; z-index: 0; }
+
+/* swooshes at silhouettes na ginagamit ng LoginPage.tsx */
+.lg-swoosh { position: absolute; pointer-events: none; display: block; }
+.lg-swoosh-top { top: 0; left: 0; width: 34%; height: 28%; z-index: 1; }
+.lg-swoosh-bottom { bottom: 0; left: 0; width: 100%; height: 14%; z-index: 1; }
+.lg-silhouettes { display: block; width: calc(26 * var(--u)); max-width: 100%; height: auto; margin-top: calc(1.2 * var(--u)); }
+
+/* ---------- branding ---------- */
+.lg-brand {
+  position: relative; z-index: 2; grid-column: 1;
+  display: flex; flex-direction: column; align-items: center; text-align: center;
+  padding: 0 2rem; margin-right: calc(9.8 * var(--u));
+}
+.lg-logo { width: calc(15.5 * var(--u)); height: auto; }
+.lg-brand h1 {
+  margin-top: .2rem; font: 700 calc(5.8 * var(--u))/1 var(--font-display); color: var(--forest-deep);
+}
+.lg-tagline { margin-top: calc(.9 * var(--u)); font: italic 500 calc(1.7 * var(--u))/1.35 var(--font-display); color: var(--forest-deep); }
+.lg-divider { display: flex; align-items: center; gap: 1rem; width: min(calc(24.4 * var(--u)), 92%); margin: calc(1.4 * var(--u)) 0; color: var(--orange); }
+.lg-divider::before, .lg-divider::after { content: ""; flex: 1; border-top: 2px solid var(--forest); }
+.lg-quote {
+  padding: calc(.9 * var(--u)) calc(2.6 * var(--u)); border-radius: calc(2 * var(--u)); background: rgba(196, 220, 150, .6);
+  font: 600 calc(1.35 * var(--u))/1.4 var(--font-display); color: var(--forest-deep);
+}
+
+/* ---------- card (kanan) ---------- */
+.lg-card {
+  --u: calc(var(--u-base) * .78);   /* liitan o palakihin ang card dito (.78 = 78% ng dating laki) */
+  position: relative; z-index: 2; grid-column: 2;
+  width: clamp(28rem, calc(38 * var(--u)), 48rem); max-width: calc(100% - 3rem);
+  justify-self: center;
+  padding: calc(2.9 * var(--u)) calc(2.9 * var(--u)) calc(2.5 * var(--u));
+  border-radius: calc(2.4 * var(--u));
+  background: rgba(255, 253, 246, .95);
+  border: 1px solid rgba(255, 255, 255, .9);
+  box-shadow: 0 24px 60px rgba(60, 50, 20, .18);
+}
+.lg-eyebrow {
+  display: flex; align-items: center; gap: calc(1.4 * var(--u));
+  margin-bottom: var(--u); font: 800 calc(1.3 * var(--u)) var(--font-body); color: var(--orange);
+}
+.lg-eyebrow::after { content: ""; flex: 1; max-width: calc(16.3 * var(--u)); border-top: 2px solid var(--orange); }
+.lg-card h2 {
+  font: 700 calc(3.1 * var(--u))/1.2 var(--font-display);
+  color: var(--forest-deep);
+  white-space: nowrap;
+}
+.lg-sub { margin: calc(.9 * var(--u)) 0 calc(2.3 * var(--u)); font-size: calc(1.6 * var(--u)); line-height: 1.3; color: var(--ink); }
+
+.lg-label {
+  display: flex; align-items: center; gap: calc(.7 * var(--u));
+  margin: calc(1.7 * var(--u)) 0 calc(.85 * var(--u));
+  font: 800 calc(1.3 * var(--u)) var(--font-body); color: var(--ink);
+}
+.lg-label svg { color: var(--forest); width: calc(1.5 * var(--u)); height: calc(1.5 * var(--u)); flex: none; }
+.lg-field {
+  display: flex; align-items: center; gap: calc(.9 * var(--u)); padding: 0 calc(1.2 * var(--u)); height: calc(3.5 * var(--u));
+  border: 1.5px solid var(--line); border-radius: calc(1.1 * var(--u)); background: #fffdf8; color: var(--muted);
+}
+.lg-field svg { width: calc(1.45 * var(--u)); height: calc(1.45 * var(--u)); flex: none; }
+.lg-field:focus-within { border-color: var(--orange); box-shadow: 0 0 0 3px rgba(244, 124, 27, .2); }
+.lg-field input { flex: 1; min-width: 0; border: 0; outline: 0; background: transparent; font: 400 calc(1.25 * var(--u)) var(--font-body); color: var(--ink); }
+.lg-field input::placeholder { color: #9b9a88; }
+.lg-eye { display: grid; place-items: center; border: 0; background: none; color: var(--muted); cursor: pointer; padding: .25rem; border-radius: 6px; }
+.lg-eye:hover { color: var(--ink); }
+.lg-eye:focus-visible, .lg-submit:focus-visible, .lg-switch button:focus-visible { outline: 3px solid var(--forest); outline-offset: 2px; }
+
+.lg-error { margin-top: .9rem; padding: .6rem .8rem; border-radius: 10px; background: #fde9e2; color: #9a2d0c; font-weight: 700; font-size: .9rem; }
+
+.lg-submit {
+  display: flex; align-items: center; justify-content: center; gap: calc(.7 * var(--u));
+  width: 100%; height: calc(4.1 * var(--u)); margin-top: calc(1.6 * var(--u)); border: 0; border-radius: calc(1.4 * var(--u));
+  background: var(--orange); color: #fff; font: 800 calc(1.5 * var(--u)) var(--font-body); cursor: pointer;
+  transition: background .2s;
+}
+.lg-submit svg { width: calc(1.5 * var(--u)); height: calc(1.5 * var(--u)); }
+.lg-submit:hover:not(:disabled) { background: var(--orange-dark); }
+.lg-submit:disabled { opacity: .7; cursor: wait; }
+
+.lg-switch { margin-top: calc(1.2 * var(--u)); text-align: center; font-size: calc(1.25 * var(--u)); }
+.lg-switch button { border: 0; background: none; padding: 0; font: 600 calc(1.25 * var(--u)) var(--font-body); color: var(--orange); text-decoration: underline; cursor: pointer; }
+
+/* ---------- register (mas siksik para kasya sa isang screen) ---------- */
+.lg-card-register { max-height: calc(100% - 1.5rem); overflow-y: auto; }
+.lg-card-register .lg-sub { margin-bottom: calc(1.2 * var(--u)); }
+.lg-card-register .lg-label { margin-top: calc(1.1 * var(--u)); }
+.lg-grid2 { display: grid; grid-template-columns: 1fr 1fr; column-gap: calc(1.2 * var(--u)); }
+.lg-grid2 .lg-field { padding: 0 calc(1 * var(--u)); gap: calc(.7 * var(--u)); }
+.lg-grid2 .lg-full { grid-column: 1 / -1; }
+.lg-optional { font-weight: 600; color: var(--muted); }
+
+.lg-roles { display: grid; grid-template-columns: 1fr 1fr; gap: calc(.8 * var(--u)); }
+.lg-role {
+  height: calc(3.2 * var(--u)); border: 1.5px solid var(--line); border-radius: calc(1.1 * var(--u));
+  background: #fffdf8; color: var(--ink); cursor: pointer;
+  font: 700 calc(1.15 * var(--u)) var(--font-body);
+  transition: background .2s, border-color .2s;
+}
+.lg-role[aria-pressed="true"] { border-color: var(--orange); background: #fff1e2; color: var(--orange-dark); box-shadow: 0 0 0 2px rgba(244, 124, 27, .18); }
+.lg-role:focus-visible { outline: 3px solid var(--forest); outline-offset: 2px; }
+
+/* ---------- responsive ---------- */
+@media (max-width: 1000px) {
+  .lg-page { --u-base: .8rem; --u: .8rem; height: auto; min-height: 100vh; grid-template-columns: 1fr; padding: 0 1rem 5rem; align-items: start; }
+  .lg-collage { width: 100%; height: 46vh; bottom: auto; -webkit-mask-image: linear-gradient(180deg, #000 55%, transparent 100%); mask-image: linear-gradient(180deg, #000 55%, transparent 100%); }
+  .lg-photo-middle { display: none; }
+  .lg-deco-top { width: 60%; height: 18%; }
+  .lg-deco-leaves, .lg-deco-houses { display: none; }
+  .lg-deco-bottom { height: 7%; }
+  .lg-swoosh-top { width: 60%; height: 18%; }
+  .lg-swoosh-bottom { height: 7%; }
+  .lg-silhouettes { width: min(100%, 20rem); }
+
+  .lg-brand { grid-column: 1; margin: 0; padding: 3rem 1rem 1.5rem; }
+  .lg-logo { width: 9rem; }
+  .lg-brand h1 { font-size: 3.4rem; }
+  .lg-tagline { font-size: 1.2rem; }
+  .lg-quote { font-size: 1rem; padding: .8rem 1.6rem; }
+
+  .lg-card { --u: .8rem; grid-column: 1; width: min(34rem, 100%); max-width: none; justify-self: center; padding: 2rem 1.4rem 1.8rem; }
+  .lg-card h2 { white-space: normal; font-size: 2rem; }
+  .lg-sub { font-size: 1.05rem; margin: .8rem 0 1.6rem; }
+  .lg-eyebrow { font-size: 1rem; }
+  .lg-label { font-size: 1rem; margin: 1.2rem 0 .5rem; }
+  .lg-field { height: 3.2rem; }
+  .lg-field input { font-size: 1rem; }
+  .lg-submit { height: 3.4rem; font-size: 1.15rem; margin-top: 1.5rem; }
+  .lg-switch, .lg-switch button { font-size: 1rem; }
+  .lg-card-register { max-height: none; overflow: visible; }
+  .lg-grid2 { grid-template-columns: 1fr; }
+  .lg-role { height: 2.8rem; font-size: 1rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lg-submit { transition: none; }
+}

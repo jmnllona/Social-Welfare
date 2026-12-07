@@ -279,3 +279,27 @@
   .et-story img { height: 12rem; }
   .et-purpose-photo { min-height: 16rem; }
 }
+
+/* ---------- map size ---------- */
+.et-contact-row {
+  align-items: stretch;
+}
+
+.et-panel {
+  display: flex;
+  flex-direction: column;
+}
+
+.et-map {
+  flex: 1;
+  width: 100%;
+  height: auto;
+  min-height: 17rem;
+  border-radius: 14px;
+}
+
+@media (max-width: 900px) {
+  .et-map {
+    min-height: 16rem;
+  }
+}

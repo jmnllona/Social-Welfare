@@ -12,7 +12,7 @@ export default function SiteHeader({ onNavigate }: SiteHeaderProps) {
     <button className="brand brand-button" onClick={() => navigate("home")}><span className="brand-mark"><HeartHandshake size={21}/></span>E‑Tulong</button>
     <button className="mobile-menu" onClick={() => setMenuOpen(!menuOpen)} aria-label="Toggle menu">{menuOpen ? <X/> : <Menu/>}</button>
     <nav className={menuOpen ? "open" : ""}>{navigation.map((item) => <a key={item.label} href={item.href} onClick={() => setMenuOpen(false)}>{item.label}</a>)}
-      <button className="text-button" onClick={() => navigate("login")}>Log in</button><button className="button small" onClick={() => navigate("register")}>Get started</button>
+      <button className="button small" onClick={() => navigate("login")}>Get started</button>
     </nav>
   </header>;
 }

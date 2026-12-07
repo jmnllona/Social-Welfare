@@ -178,9 +178,10 @@ export default function HomePage({ onNavigate }: HomePageProps) {
           </div>
           <iframe
             className="et-map"
-            title="E-Tulong location map"
+            title="Bicol University Main Campus map"
             loading="lazy"
-            src="https://www.openstreetmap.org/export/embed.html?bbox=123.0%2C12.9%2C124.6%2C14.0&layer=mapnik&marker=13.62%2C123.19"
+            referrerPolicy="no-referrer-when-downgrade"
+            src="https://www.google.com/maps?q=Bicol+University+Main+Campus,+Legazpi+City,+Albay&output=embed"
           />
         </div>
       </section>
