@@ -8,7 +8,9 @@ const router = Router();
 const schema = z.object({ type: z.enum(["FOOD", "CLOTHES", "SCHOOL_SUPPLIES", "FINANCIAL"]), reason: z.string().trim().min(20).max(2000) });
 router.post("/", authenticate, authorize("BENEFICIARY"), upload.single("document"), async (request, response, next) => { try {
     const input = schema.parse(request.body);
-    const result = await db.query("INSERT INTO assistance_requests (id, beneficiary_id, type, reason, document_file) VALUES ($1,$2,$3,$4,$5) RETURNING *", [randomUUID(), request.user.id, input.type, input.reason, request.file?.filename ?? null]);
+    if (!request.file)
+        return response.status(400).json({ message: "A supporting document is required." });
+    const result = await db.query("INSERT INTO assistance_requests (id, beneficiary_id, type, reason, document_file) VALUES ($1,$2,$3,$4,$5) RETURNING *", [randomUUID(), request.user.id, input.type, input.reason, request.file.filename]);
     return response.status(201).json({ request: result.rows[0] });
 }
 catch (error) {

@@ -1,6 +1,7 @@
 import type { User } from "../types/etulong";
 
-const API_URL = import.meta.env.VITE_API_URL ?? "http://localhost:4000/api";
+const configuredUrl = import.meta.env.VITE_API_URL ?? "http://localhost:4000/api";
+const API_URL = configuredUrl.replace(/\/$/, "").endsWith("/api") ? configuredUrl.replace(/\/$/, "") : `${configuredUrl.replace(/\/$/, "")}/api`;
 
 export class ApiError extends Error { constructor(message: string) { super(message); this.name = "ApiError"; } }
 
