@@ -1,0 +1,15 @@
+import { ArrowRight, CheckCircle2, HeartHandshake, Leaf, PackageCheck, ShieldCheck, Users } from "lucide-react";
+import type { Screen } from "../types/etulong";
+
+interface HomePageProps { onNavigate: (screen: Screen) => void; }
+
+export default function HomePage({ onNavigate }: HomePageProps) {
+  return <><section className="hero"><div className="hero-copy"><p className="eyebrow"><Leaf size={15}/>Community-powered care</p><h1>Small acts of help can <em>change a day.</em></h1><p className="lede">E‑Tulong brings donors, families, and local organizers together—making every act of support feel clear, dignified, and close to home.</p><div className="hero-actions"><button className="button" onClick={() => onNavigate("register")}>Start helping <ArrowRight size={18}/></button><a className="link-button" href="#how-it-works">See how it works</a></div><div className="trust"><span><ShieldCheck size={18}/>Private by design</span><span><CheckCircle2 size={18}/>Direct local impact</span></div></div><HeroArt /></section>
+    <section id="impact" className="impact-grid"><Impact icon={<PackageCheck/>} value="248" label="donations received"/><Impact icon={<Users/>} value="96" label="families supported"/><Impact icon={<HeartHandshake/>} value="100%" label="community focused"/></section>
+    <section id="how-it-works" className="how"><div><p className="eyebrow">How it works</p><h2>A simple path from kindness to support.</h2><p>There’s no guesswork. Every donation and request follows a clear, carefully managed process.</p></div><div className="steps"><Step number="01" title="Share or ask" text="Give what you can, or submit a private request for assistance."/><Step number="02" title="We review" text="Our local admin verifies each donation and reviews every request."/><Step number="03" title="Support arrives" text="Approved assistance is recorded and delivered with respect."/></div></section>
+    <section id="privacy" className="privacy"><ShieldCheck size={29}/><div><h2>Your privacy matters here.</h2><p>Donor and beneficiary information is never shared publicly. The community sees the impact, not your personal details.</p></div></section></>;
+}
+
+function HeroArt() { return <div className="hero-art"><div className="sun"></div><div className="house"><div className="roof"></div><div className="home-body"><div className="window"></div><div className="door"></div></div></div><div className="plant plant-one"></div><div className="plant plant-two"></div><div className="art-card"><HeartHandshake size={26}/><strong>Help, made human</strong><span>Every request is reviewed with care.</span></div></div>; }
+function Impact({ icon, value, label }: { icon: React.ReactNode; value: string; label: string }) { return <div className="impact"><span>{icon}</span><strong>{value}</strong><small>{label}</small></div>; }
+function Step({ number, title, text }: { number: string; title: string; text: string }) { return <article className="step"><span>{number}</span><h3>{title}</h3><p>{text}</p></article>; }
