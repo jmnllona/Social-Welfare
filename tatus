@@ -1,0 +1,26 @@
+[1mdiff --git a/client/src/pages/DashboardPages.tsx b/client/src/pages/DashboardPages.tsx[m
+[1mindex d4f06c9..cc78e8f 100644[m
+[1m--- a/client/src/pages/DashboardPages.tsx[m
+[1m+++ b/client/src/pages/DashboardPages.tsx[m
+[36m@@ -5,8 +5,8 @@[m [mimport DashboardHeader from "../components/DashboardHeader";[m
+ import StatusBadge from "../components/StatusBadge";[m
+ import type { AssistanceRequest, DashboardSummary, Donation, Status } from "../types/etulong";[m
+ [m
+[31m-interface DonorDashboardProps { name: string; donations: Donation[]; onDonate: () => void; onSignOut: () => void; }[m
+[31m-export function DonorDashboard({ name, donations, onDonate, onSignOut }: DonorDashboardProps) { return <div className="dashboard"><DashboardHeader name={name} role="Donor" onSignOut={onSignOut}/><section className="dash-welcome"><div><p className="eyebrow">Donor dashboard</p><h1>Thank you for showing up.</h1><p>See where your generosity is in the process.</p></div><button className="button" onClick={onDonate}>Make a donation <ArrowRight size={18}/></button></section><SummaryStrip icon={<HeartHandshake/>} primary={`${donations.length} donation${donations.length !== 1 ? "s" : ""}`} secondary="made through E‑Tulong"/><DataTable title="Your donations" headers={["Type", "Contribution", "Date", "Status"]} rows={donations.map((donation) => [donation.type, donation.value, donation.date, <StatusBadge status={donation.status}/>])}/></div>; }[m
+[32m+[m[32m// Ang bagong Donor dashboard ay nasa sarili nitong file: ./DonorDashboard.tsx[m
+[32m+[m[32mexport { DonorDashboard } from "./DonorDashboard";[m
+ [m
+ interface BeneficiaryDashboardProps { name: string; requests: AssistanceRequest[]; onRequest: () => void; onSignOut: () => void; }[m
+ export function BeneficiaryDashboard({ name, requests, onRequest, onSignOut }: BeneficiaryDashboardProps) { return <div className="dashboard"><DashboardHeader name={name} role="Beneficiary" onSignOut={onSignOut}/><section className="dash-welcome"><div><p className="eyebrow">Beneficiary dashboard</p><h1>We’re here to help.</h1><p>Track your applications and submit a new request when needed.</p></div><button className="button" onClick={onRequest}>Request assistance <ArrowRight size={18}/></button></section><SummaryStrip icon={<ClipboardList/>} primary={`${requests.length} request${requests.length !== 1 ? "s" : ""}`} secondary="submitted for review"/><DataTable title="Your requests" headers={["Support type", "Details", "Date", "Status"]} rows={requests.map((request) => [request.type, request.detail, request.date, <StatusBadge status={request.status}/>])}/></div>; }[m
+[1mdiff --git a/client/src/vite-env.d.ts b/client/src/vite-env.d.ts[m
+[1mindex 151aa68..b8f3579 100644[m
+[1m--- a/client/src/vite-env.d.ts[m
+[1m+++ b/client/src/vite-env.d.ts[m
+[36m@@ -1 +1,3 @@[m
+[31m-/// <reference types="vite/client" />[m
+\ No newline at end of file[m
+[32m+[m[32m/// <reference types="vite/client" />[m
+[32m+[m
+[32m+[m[32mdeclare module "*.css";[m
+\ No newline at end of file[m

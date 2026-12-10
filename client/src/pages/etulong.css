@@ -303,3 +303,61 @@
     min-height: 16rem;
   }
 }
+
+/* ===== Sticky header na may animation ===== */
+.site-header {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  background: transparent;
+  box-shadow: none;
+  backdrop-filter: none;
+  animation: header-drop .5s ease both;
+}
+
+/* Buong lapad na background, kahit may max-width ang header */
+.site-header::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: rgba(255, 253, 246, 0);
+  box-shadow: 0 0 0 100vmax rgba(255, 253, 246, 0);
+  clip-path: inset(0 -100vmax);
+  transition: background-color .3s ease, box-shadow .3s ease;
+}
+
+/* Manipis na linya sa ilalim, buong lapad din */
+.site-header::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 1px;
+  box-shadow: 0 0 0 100vmax rgba(60, 50, 20, .10);
+  clip-path: inset(0 -100vmax);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity .3s ease;
+}
+
+/* Kapag nag-scroll na */
+.site-header.is-scrolled::before {
+  background: rgba(255, 253, 246, .94);
+  box-shadow: 0 0 0 100vmax rgba(255, 253, 246, .94);
+}
+.site-header.is-scrolled::after { opacity: 1; }
+
+@keyframes header-drop {
+  from { opacity: 0; transform: translateY(-16px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* Para hindi matakpan ng header ang pamagat kapag nag-click ng How it works, Impact, Privacy */
+html { scroll-padding-top: 90px; }
+
+@media (prefers-reduced-motion: reduce) {
+  .site-header { animation: none; }
+  .site-header::before, .site-header::after { transition: none; }
+}
