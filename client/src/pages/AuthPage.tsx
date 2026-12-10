@@ -120,15 +120,7 @@ function AuthShell({ mode, onSubmitAuth, onNavigate }: AuthPageProps) {
         <form onSubmit={handleSubmit} noValidate>
           {isRegister ? (
             <>
-              <div className="lg-roles" role="group" aria-label="I am a">
-                <button type="button" className="lg-role" aria-pressed={role === "DONOR"} onClick={() => setRole("DONOR")}>
-                  I want to donate
-                </button>
-                <button type="button" className="lg-role" aria-pressed={role === "BENEFICIARY"} onClick={() => setRole("BENEFICIARY")}>
-                  I need help
-                </button>
-              </div>
-
+              
               <div className="lg-grid2">
                 <div>
                   <label htmlFor="au-name" className="lg-label"><User size={18} />Full name</label>

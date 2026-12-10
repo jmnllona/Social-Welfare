@@ -36,7 +36,7 @@ interface DonorDashboardProps {
 const IMPACT = [
   { title: "Children Supported", img: "/images/akbay.jpg" },
   { title: "Senior Citizens Assisted", img: "/images/tanda.jpg" },
-  { title: "Disaster Relief", img: "/images/tulong.jpg" },
+  { title: "Disaster Relief", img: "/images/bag.webp" },
   { title: "Community Development", img: "/images/SocialWelfare.avif" },
 ];
 
