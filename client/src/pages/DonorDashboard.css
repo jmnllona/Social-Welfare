@@ -739,3 +739,38 @@
 .dd-donor-name { display: inline-block; padding: 2px 10px; border-radius: 999px; background: #ede4ff; color: #5b21b6; font-weight: 600; }
 .dd-donor-you { margin-left: 6px; padding: 2px 8px; border-radius: 999px; background: #f47c20; color: #fff; font-size: 11px; font-weight: 600; }
 @media (max-width: 720px) { .dd-fund-summary { grid-template-columns: 1fr; } }
+
+dd-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 16px 0;
+}
+.dd-chips button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 14px;
+  border: 1px solid #d8e5dd;
+  border-radius: 999px;
+  background: #fff;
+  color: #17332c;
+  font: inherit;
+  font-size: 14px;
+  cursor: pointer;
+}
+.dd-chips button span {
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: #eef5f1;
+  font-size: 12px;
+  font-weight: 600;
+}
+.dd-chips button.active {
+  background: #2f7d5b;
+  border-color: #2f7d5b;
+  color: #fff;
+}
+.dd-chips button.active span {
+  background: rgba(255, 255, 255, 0.2);
+}

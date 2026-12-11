@@ -6,6 +6,7 @@ import rateLimit from "express-rate-limit";
 import config from "./config/env.js";
 import authRoutes from "./modules/auth/auth.routes.js";
 import donationRoutes from "./modules/donations/donations.routes.js";
+import helpedRoutes from "./modules/donations/helped.routes.js"; 
 import requestRoutes from "./modules/requests/requests.routes.js";
 import adminRoutes from "./modules/admin/admin.routes.js";
 
@@ -20,6 +21,7 @@ app.use(rateLimit({ windowMs: 15 * 60 * 1000, limit: 250, standardHeaders: "draf
 app.get("/api/health", (_request, response) => response.json({ status: "ok" }));
 app.use("/api/auth", authRoutes);
 app.use("/api/donations", donationRoutes);
+app.use("/api/helped", helpedRoutes);
 app.use("/api/requests", requestRoutes);
 app.use("/api/admin", adminRoutes);
 app.use((error: unknown, _request: Request, response: Response, _next: NextFunction) => {
