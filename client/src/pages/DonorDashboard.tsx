@@ -1,4 +1,4 @@
-import { useMemo, useState, type ReactNode } from "react";
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import {
   ArrowRight,
   BarChart3,
@@ -19,6 +19,7 @@ import {
   ShieldCheck,
   Users,
   Wallet,
+  X,
 } from "lucide-react";
 import StatusBadge from "../components/StatusBadge";
 import type { Donation } from "../types/etulong";
@@ -36,7 +37,7 @@ interface DonorDashboardProps {
 const IMPACT = [
   { title: "Children Supported", img: "/images/akbay.jpg" },
   { title: "Senior Citizens Assisted", img: "/images/tanda.jpg" },
-  { title: "Disaster Relief", img: "/images/bag.webp" },
+  { title: "Disaster Relief", img: "/images/tulong.jpg" },
   { title: "Community Development", img: "/images/SocialWelfare.avif" },
 ];
 
@@ -68,6 +69,16 @@ const UPDATES = [
 
 const COMMUNITY_HELPED = 1250;
 
+/* Suggested searches: target = section na ii-scroll, filter = ilalagay sa search (optional) */
+const SUGGESTIONS = [
+  { label: "Beneficiaries", target: "dd-people", filter: "" },
+  { label: "Campaigns", target: "dd-activity", filter: "" },
+  { label: "Senior Citizens", target: "dd-people", filter: "Senior" },
+  { label: "Disaster Relief", target: "dd-impact", filter: "" },
+  { label: "My Donations", target: "dd-activity", filter: "" },
+  { label: "Receipts", target: "dd-receipts", filter: "" },
+];
+
 /* ---------- Helpers ---------- */
 
 const peso = new Intl.NumberFormat("en-PH", {
@@ -92,6 +103,18 @@ const scrollTo = (id: string) =>
 export function DonorDashboard({ name, donations, onDonate, onSignOut }: DonorDashboardProps) {
   const [active, setActive] = useState("home");
   const [query, setQuery] = useState("");
+  const [open, setOpen] = useState(false);
+  const [highlight, setHighlight] = useState<string | null>(null);
+  const searchRef = useRef<HTMLDivElement>(null);
+
+  // isara ang dropdown kapag nag-click sa labas
+  useEffect(() => {
+    const close = (e: MouseEvent) => {
+      if (searchRef.current && !searchRef.current.contains(e.target as Node)) setOpen(false);
+    };
+    document.addEventListener("mousedown", close);
+    return () => document.removeEventListener("mousedown", close);
+  }, []);
 
   const firstName = (name.trim().split(" ")[0] || "Donor").replace(/^./, (c) => c.toUpperCase());
   const initials = name
@@ -114,6 +137,15 @@ export function DonorDashboard({ name, donations, onDonate, onSignOut }: DonorDa
   const filteredDonations = donations.filter((d) =>
     [d.type, d.value, d.date, d.status].join(" ").toLowerCase().includes(q),
   );
+  const visibleSuggestions = SUGGESTIONS.filter((s) => s.label.toLowerCase().includes(q));
+
+  const pickSuggestion = (s: (typeof SUGGESTIONS)[number]) => {
+    setQuery(s.filter);
+    setOpen(false);
+    setHighlight(s.target);
+    setTimeout(() => scrollTo(s.target), 50);
+    setTimeout(() => setHighlight(null), 2200); // alisin ang highlight pagkatapos
+  };
 
   const balance = FUND.received - FUND.expenses;
   let cursor = 0;
@@ -133,6 +165,8 @@ export function DonorDashboard({ name, donations, onDonate, onSignOut }: DonorDa
     { id: "updates", label: "Community Updates", icon: <Newspaper size={20} />, target: "dd-updates" },
     { id: "receipts", label: "Receipts & Details", icon: <Receipt size={20} />, target: "dd-receipts" },
   ];
+
+  const hl = (id: string) => (highlight === id ? " dd-highlight" : "");
 
   return (
     <div className="dd">
@@ -173,14 +207,48 @@ export function DonorDashboard({ name, donations, onDonate, onSignOut }: DonorDa
       <main className="dd-main" id="dd-top">
         {/* Top bar */}
         <header className="dd-topbar">
-          <label className="dd-search">
+          <div className="dd-search" ref={searchRef}>
             <Search size={18} />
             <input
               value={query}
-              onChange={(e) => setQuery(e.target.value)}
-              placeholder="Search beneficiaries, campaigns..."
+              onChange={(e) => {
+                setQuery(e.target.value);
+                setOpen(true);
+              }}
+              onFocus={() => setOpen(true)}
+              onKeyDown={(e) => {
+                if (e.key === "Enter" && visibleSuggestions[0]) pickSuggestion(visibleSuggestions[0]);
+                if (e.key === "Escape") setOpen(false);
+              }}
+              placeholder="Search beneficiaries, campaigns, donations..."
             />
-          </label>
+            {query && (
+              <button
+                type="button"
+                className="dd-search-clear"
+                onClick={() => setQuery("")}
+                aria-label="Clear search"
+              >
+                <X size={16} />
+              </button>
+            )}
+
+            {open && (
+              <div className="dd-suggest">
+                <strong>Suggested searches</strong>
+                <div className="dd-suggest-list">
+                  {visibleSuggestions.map((s) => (
+                    <button type="button" key={s.label} onClick={() => pickSuggestion(s)}>
+                      {s.label}
+                    </button>
+                  ))}
+                  {visibleSuggestions.length === 0 && (
+                    <span className="dd-muted">Walang suggestion na tumugma.</span>
+                  )}
+                </div>
+              </div>
+            )}
+          </div>
           <div className="dd-user">
             <button className="dd-bell" aria-label="Notifications">
               <Bell size={22} />
@@ -217,7 +285,7 @@ export function DonorDashboard({ name, donations, onDonate, onSignOut }: DonorDa
 
         {/* Row 1: Impact / Fund / Budget */}
         <section className="dd-row dd-row-1">
-          <article className="dd-card" id="dd-impact">
+          <article className={`dd-card${hl("dd-impact")}`} id="dd-impact">
             <CardTitle icon={<BarChart3 size={20} />} title="Impact of E-Tulong" link="See more" />
             <div className="dd-impact-grid">
               {IMPACT.map((item) => (
@@ -265,7 +333,7 @@ export function DonorDashboard({ name, donations, onDonate, onSignOut }: DonorDa
 
         {/* Row 2: People / Activity */}
         <section className="dd-row dd-row-2">
-          <article className="dd-card" id="dd-people">
+          <article className={`dd-card${hl("dd-people")}`} id="dd-people">
             <CardTitle icon={<Users size={20} />} title="People Who Need Help" link="See all" />
             <div className="dd-people-grid">
               {filteredPeople.map((p) => (
@@ -281,7 +349,7 @@ export function DonorDashboard({ name, donations, onDonate, onSignOut }: DonorDa
             </div>
           </article>
 
-          <article className="dd-card" id="dd-activity">
+          <article className={`dd-card${hl("dd-activity")}`} id="dd-activity">
             <CardTitle icon={<HandHeart size={20} />} title="Recent Donation Activity" link="View all" />
             <div className="dd-table-wrap">
               <table className="dd-table">
@@ -335,7 +403,7 @@ export function DonorDashboard({ name, donations, onDonate, onSignOut }: DonorDa
             ))}
           </article>
 
-          <article className="dd-card" id="dd-receipts">
+          <article className={`dd-card${hl("dd-receipts")}`} id="dd-receipts">
             <CardTitle icon={<FileText size={20} />} title="Your Donation Receipts" link="See all" />
             {receipts.length === 0 ? (
               <p className="dd-empty">Lalabas dito ang receipt kapag na-receive na ng admin ang donation mo.</p>
