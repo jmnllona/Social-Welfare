@@ -37,6 +37,7 @@ interface DonorDashboardProps {
   onDonate: () => void;
   onSignOut: () => void;
   onRefresh?: () => void; // optional: tatawagin para i-reload ang donations (para lumabas agad ang update ng admin)
+  token?: string; // token ng naka-login, para sa /api/helped/total
 }
 
 interface Notice {
@@ -83,7 +84,27 @@ const UPDATES = [
   },
 ];
 
-const COMMUNITY_HELPED = 1250;
+/* People Helped: galing na sa backend (/api/helped/total), 0 hangga't wala pang nilalagay ang admin */
+const configuredUrl = (import.meta.env.VITE_API_URL ?? "http://localhost:4000/api").replace(/\/$/, "");
+const API_URL = configuredUrl.endsWith("/api") ? configuredUrl : `${configuredUrl}/api`;
+
+// Parehong listahan gaya ng dropdown sa admin (DashboardPages.tsx)
+const HELPED_CATEGORIES = [
+  "Children",
+  "Senior Citizens",
+  "Aeta Communities",
+  "Disaster Relief",
+  "Low-Income Families",
+  "Persons with Disabilities",
+  "Community Development",
+];
+
+interface HelpedRecord {
+  id: string;
+  people_count: number;
+  note: string | null;
+  created_at: string;
+}
 
 /* Suggested searches: target = section na ii-scroll, filter = ilalagay sa search (optional) */
 const SUGGESTIONS = [
@@ -123,14 +144,15 @@ const scrollTo = (id: string) =>
 
 /* ---------- Component ---------- */
 
-export function DonorDashboard({ name, email, donations, allDonations, onDonate, onSignOut, onRefresh }: DonorDashboardProps) {
+export function DonorDashboard({ name, email, donations, allDonations, onDonate, onSignOut, onRefresh, token }: DonorDashboardProps) {
   const [active, setActive] = useState("home");
-  const [view, setView] = useState<"dashboard" | "donations" | "fund">("dashboard"); // kung anong page ang nakikita
+  const [view, setView] = useState<"dashboard" | "donations" | "fund" | "donors" | "helped">("dashboard"); // kung anong page ang nakikita
   const [query, setQuery] = useState("");
   const [open, setOpen] = useState(false);
   const [highlight, setHighlight] = useState<string | null>(null);
   const [notifOpen, setNotifOpen] = useState(false);
   const [profileOpen, setProfileOpen] = useState(false);
+  const [peopleHelped, setPeopleHelped] = useState(0); // 0 hangga't wala pang record ang admin
 
   // per-donor ang "nabasa na" para hindi maghalo kapag iba ang nag-login sa same browser
   const readKey = `etulong-read-notices:${name}`;
@@ -165,7 +187,24 @@ export function DonorDashboard({ name, email, donations, allDonations, onDonate,
     return () => clearInterval(timer);
   }, [onRefresh]);
 
-  /* ---------- Navigation between views (BAGO) ---------- */
+  // kunin ang total ng People Helped galing backend (at i-refresh kada 30 segundo)
+  useEffect(() => {
+    const loadHelped = () => {
+      // token galing sa prop; kung wala, kunin sa localStorage (parehong key na gamit ng App.tsx)
+      const t = token || localStorage.getItem("etulong_token");
+      fetch(`${API_URL}/helped/total`, {
+        headers: t ? { Authorization: `Bearer ${t}` } : {},
+      })
+        .then((res) => (res.ok ? res.json() : { total: 0 }))
+        .then((data) => setPeopleHelped(Number(data.total) || 0))
+        .catch(() => setPeopleHelped(0));
+    };
+    loadHelped();
+    const timer = setInterval(loadHelped, 30000);
+    return () => clearInterval(timer);
+  }, [token]);
+
+  /* ---------- Navigation between views ---------- */
   const goDonations = () => {
     setView("donations");
     setActive("reports");
@@ -177,6 +216,22 @@ export function DonorDashboard({ name, email, donations, allDonations, onDonate,
   const goFund = () => {
     setView("fund");
     setActive("finance");
+    setProfileOpen(false);
+    setNotifOpen(false);
+    setTimeout(() => scrollTo("dd-top"), 0);
+  };
+
+  const goDonors = () => {
+    setView("donors");
+    setActive("finance");
+    setProfileOpen(false);
+    setNotifOpen(false);
+    setTimeout(() => scrollTo("dd-top"), 0);
+  };
+
+  const goHelped = () => {
+    setView("helped");
+    setActive("impact");
     setProfileOpen(false);
     setNotifOpen(false);
     setTimeout(() => scrollTo("dd-top"), 0);
@@ -220,7 +275,25 @@ export function DonorDashboard({ name, email, donations, allDonations, onDonate,
         .reduce((sum, { d }) => sum + toNumber(d.value), 0),
     [community],
   );
-  const campaigns = useMemo(() => new Set(donations.map((d) => d.type)).size, [donations]);
+  // mga donor na nag-support (may na-receive nang donation), naka-group per donor
+  const supporters = useMemo(() => {
+    const map = new Map<string, { name: string; count: number; total: number; last: number; lastLabel: string }>();
+    community
+      .filter(({ d }) => d.status === "RECEIVED")
+      .forEach(({ d, donor }) => {
+        const key = donor.trim().toLowerCase();
+        const time = new Date(String(d.date)).getTime() || 0;
+        const row = map.get(key) ?? { name: donor, count: 0, total: 0, last: 0, lastLabel: "" };
+        row.count += 1;
+        if (isCash(d)) row.total += toNumber(d.value);
+        if (time >= row.last) {
+          row.last = time;
+          row.lastLabel = String(d.date);
+        }
+        map.set(key, row);
+      });
+    return Array.from(map.values()).sort((a, b) => b.total - a.total || b.count - a.count);
+  }, [community]);
   const pending = donations.filter((d) => d.status === "PENDING").length;
   const receivedCount = donations.filter((d) => d.status === "RECEIVED").length;
   const rejectedCount = donations.filter((d) => d.status === "REJECTED").length;
@@ -316,7 +389,7 @@ export function DonorDashboard({ name, email, donations, allDonations, onDonate,
     { id: "finance", label: "Finance & Budget", icon: <Wallet size={20} />, action: goFund },
     { id: "people", label: "People in Need", icon: <Users size={20} />, target: "dd-people" },
     { id: "donate", label: "Make a Donation", icon: <HandHeart size={20} />, action: onDonate },
-    { id: "reports", label: "Donation Reports", icon: <ClipboardList size={20} />, action: goDonations }, // BAGO
+    { id: "reports", label: "Donation Reports", icon: <ClipboardList size={20} />, action: goDonations },
     { id: "updates", label: "Community Updates", icon: <Newspaper size={20} />, target: "dd-updates" },
     { id: "receipts", label: "Receipts & Details", icon: <Receipt size={20} />, target: "dd-receipts" },
   ];
@@ -558,6 +631,10 @@ export function DonorDashboard({ name, email, donations, allDonations, onDonate,
 
         {view === "donations" ? (
           <DonationsPage donations={donations} onBack={goDashboard} onDonate={onDonate} />
+        ) : view === "donors" ? (
+          <DonorsPage supporters={supporters} total={communityTotal} me={name} onBack={goDashboard} onDonate={onDonate} />
+        ) : view === "helped" ? (
+          <HelpedPage token={token} onBack={goDashboard} />
         ) : view === "fund" ? (
           <FundPage rows={community} total={communityTotal} me={name} onBack={goDashboard} onDonate={onDonate} />
         ) : (
@@ -591,12 +668,19 @@ export function DonorDashboard({ name, email, donations, allDonations, onDonate,
                 label="Total Donations"
                 onClick={goFund}
               />
-              <Stat tone="green" icon={<HeartHandshake />} value={String(campaigns)} label="Campaigns Supported" />
+              <Stat
+                tone="green"
+                icon={<HeartHandshake />}
+                value={String(supporters.length)}
+                label="Donors Supporting"
+                onClick={goDonors}
+              />
               <Stat
                 tone="teal"
                 icon={<Users />}
-                value={COMMUNITY_HELPED.toLocaleString()}
+                value={peopleHelped.toLocaleString()}
                 label="People Helped (community)"
+                onClick={goHelped}
               />
             </section>
 
@@ -771,7 +855,7 @@ export function DonorDashboard({ name, email, donations, allDonations, onDonate,
   );
 }
 
-/* ---------- Donations table page (BAGO) ---------- */
+/* ---------- Donations table page ---------- */
 
 function DonationsPage({
   donations,
@@ -1014,6 +1098,245 @@ function FundPage({
         {filtered.length === 0 && (
           <div className="dd-empty">
             <p>Wala pang donation na tumugma.</p>
+          </div>
+        )}
+      </div>
+
+      {pages > 1 && (
+        <div className="dd-pagination">
+          <button disabled={current === 1} onClick={() => setPage(current - 1)}>
+            Prev
+          </button>
+          <span>
+            Page {current} of {pages}
+          </span>
+          <button disabled={current === pages} onClick={() => setPage(current + 1)}>
+            Next
+          </button>
+        </div>
+      )}
+    </section>
+  );
+}
+
+/* ---------- Donors supporting page ---------- */
+
+const titleCase = (text: string) => text.replace(/\b\w/g, (c) => c.toUpperCase());
+
+function DonorsPage({
+  supporters,
+  total,
+  me,
+  onBack,
+  onDonate,
+}: {
+  supporters: { name: string; count: number; total: number; lastLabel: string }[];
+  total: number;
+  me: string;
+  onBack: () => void;
+  onDonate: () => void;
+}) {
+  const [search, setSearch] = useState("");
+  const s = search.trim().toLowerCase();
+  const rows = supporters.filter((r) => r.name.toLowerCase().includes(s));
+
+  return (
+    <section className="dd-card dd-donations-page">
+      <div className="dd-card-title">
+        <button className="dd-link" onClick={onBack}>
+          <ArrowLeft size={16} /> Back to dashboard
+        </button>
+        <button className="dd-btn-orange dd-btn-sm" onClick={onDonate}>
+          <HeartHandshake size={16} /> Make a Donation
+        </button>
+      </div>
+
+      <h2 className="dd-page-title">Donors Supporting E-Tulong</h2>
+
+      <div className="dd-fund-summary">
+        <div className="dd-fund-big">
+          <small>Total donors</small>
+          <strong>{supporters.length}</strong>
+        </div>
+        <div>
+          <small>Total received</small>
+          <strong>{peso.format(total)}</strong>
+        </div>
+        <div>
+          <small>Accepted donations</small>
+          <strong>{supporters.reduce((sum, r) => sum + r.count, 0)}</strong>
+        </div>
+      </div>
+
+      <div className="dd-filters">
+        <div className="dd-filter-search">
+          <Search size={16} />
+          <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search donor name..." />
+        </div>
+      </div>
+
+      <div className="dd-table-wrap">
+        <table className="dd-table">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Donor</th>
+              <th>Donations</th>
+              <th>Total given</th>
+              <th>Last donation</th>
+            </tr>
+          </thead>
+          <tbody>
+            {rows.map((r, i) => (
+              <tr key={r.name}>
+                <td>{i + 1}</td>
+                <td>
+                  <span className="dd-donor-name">{titleCase(r.name)}</span>
+                  {r.name.trim().toLowerCase() === me.trim().toLowerCase() && (
+                    <span className="dd-donor-you">You</span>
+                  )}
+                </td>
+                <td>{r.count}</td>
+                <td>{peso.format(r.total)}</td>
+                <td>{r.lastLabel}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+
+        {rows.length === 0 && (
+          <div className="dd-empty">
+            <p>Wala pang donor na tumugma.</p>
+          </div>
+        )}
+      </div>
+    </section>
+  );
+}
+
+/* ---------- People Helped page ---------- */
+
+const formatHelpedDate = (value: string) => {
+  const date = new Date(value);
+  return Number.isNaN(date.getTime())
+    ? value
+    : new Intl.DateTimeFormat("en-PH", { month: "short", day: "numeric", year: "numeric" }).format(date);
+};
+
+function HelpedPage({ token, onBack }: { token?: string; onBack: () => void }) {
+  const [records, setRecords] = useState<HelpedRecord[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+  const [category, setCategory] = useState("ALL");
+  const [page, setPage] = useState(1);
+  const PER_PAGE = 10;
+
+  useEffect(() => {
+    const t = token || localStorage.getItem("etulong_token");
+    fetch(`${API_URL}/helped/records`, { headers: t ? { Authorization: `Bearer ${t}` } : {} })
+      .then(async (res) => {
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) throw new Error(data.message ?? `Error ${res.status}`);
+        return data;
+      })
+      .then((data) => setRecords(Array.isArray(data.records) ? data.records : []))
+      .catch((e: Error) => setError(e.message))
+      .finally(() => setLoading(false));
+  }, [token]);
+
+  // ilan ang natulungan kada category
+  const counts = useMemo(() => {
+    const map = new Map<string, number>();
+    records.forEach((r) => {
+      const key = r.note ?? "Uncategorized";
+      map.set(key, (map.get(key) ?? 0) + (Number(r.people_count) || 0));
+    });
+    return map;
+  }, [records]);
+  const grandTotal = Array.from(counts.values()).reduce((sum, n) => sum + n, 0);
+
+  // naka-filter sa napiling category, pinakabago sa taas
+  const rows = useMemo(
+    () =>
+      records
+        .filter((r) => category === "ALL" || r.note === category)
+        .sort((a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime()),
+    [records, category],
+  );
+  const shownTotal = rows.reduce((sum, r) => sum + (Number(r.people_count) || 0), 0);
+
+  const pages = Math.max(1, Math.ceil(rows.length / PER_PAGE));
+  const current = Math.min(page, pages);
+  const visible = rows.slice((current - 1) * PER_PAGE, current * PER_PAGE);
+
+  const pick = (value: string) => {
+    setCategory(value);
+    setPage(1);
+  };
+
+  return (
+    <section className="dd-card dd-donations-page">
+      <div className="dd-card-title">
+        <button className="dd-link" onClick={onBack}>
+          <ArrowLeft size={16} /> Back to dashboard
+        </button>
+      </div>
+
+      <h2 className="dd-page-title">People Helped</h2>
+
+      <div className="dd-fund-summary">
+        <div className="dd-fund-big">
+          <small>{category === "ALL" ? "Total people helped" : `People helped: ${category}`}</small>
+          <strong>{shownTotal.toLocaleString()}</strong>
+        </div>
+        <div>
+          <small>Records</small>
+          <strong>{rows.length}</strong>
+        </div>
+        <div>
+          <small>All categories</small>
+          <strong>{grandTotal.toLocaleString()}</strong>
+        </div>
+      </div>
+
+      <div className="dd-chips">
+        <button type="button" className={category === "ALL" ? "active" : ""} onClick={() => pick("ALL")}>
+          All <span>{grandTotal.toLocaleString()}</span>
+        </button>
+        {HELPED_CATEGORIES.map((c) => (
+          <button type="button" key={c} className={category === c ? "active" : ""} onClick={() => pick(c)}>
+            {c} <span>{(counts.get(c) ?? 0).toLocaleString()}</span>
+          </button>
+        ))}
+      </div>
+
+      <div className="dd-table-wrap">
+        <table className="dd-table">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Date</th>
+              <th>Category</th>
+              <th>People helped</th>
+            </tr>
+          </thead>
+          <tbody>
+            {visible.map((r, i) => (
+              <tr key={r.id}>
+                <td>{(current - 1) * PER_PAGE + i + 1}</td>
+                <td>{formatHelpedDate(r.created_at)}</td>
+                <td>{r.note ?? "Uncategorized"}</td>
+                <td>{(Number(r.people_count) || 0).toLocaleString()}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+
+        {loading && <p className="dd-empty">Loading...</p>}
+        {!loading && error && <p className="dd-empty">Hindi ma-load: {error}</p>}
+        {!loading && !error && rows.length === 0 && (
+          <div className="dd-empty">
+            <p>{category === "ALL" ? "Wala pang naitalang natulungan." : `Wala pang natulungan sa ${category}.`}</p>
           </div>
         )}
       </div>
